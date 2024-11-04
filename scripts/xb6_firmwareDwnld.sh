@@ -43,6 +43,8 @@ then
     source /lib/rdk/stateRedRecoveryUtils.sh
 fi
 
+LANIPV6Support=`sysevent get LANIPv6GUASupport`
+
 echo_t()
 {
 	    echo "`date +"%y%m%d-%T.%6N"` $1"
@@ -64,7 +66,7 @@ PARTNER_ID="$(getPartnerId)"
 if [ -f /lib/rdk/mtlsUtils.sh ]; then
     if [ "x$BOX_TYPE" = "xHUB4" ]; then
         echo_t "XCONF: mTLS is not supported on HUB4"
-    elif [ "x$BOX_TYPE" = "xSR213" ]; then
+    elif [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSCER11BEL" ]; then
         echo_t "XCONF: calling getMtlsCreds"
         CERT="`getMtlsCreds ${BOX_TYPE}_firmwareDwnld.sh`"
     else
@@ -499,7 +501,7 @@ getFirmwareUpgDetail()
     # respose or the URL received
     xconf_retry_count=0
     retry_flag=1
-    if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ]; then
+    if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "$LANIPV6Support" == "true" ]; then
        CURRENT_WAN_IPV6_STATUS=`sysevent get ipv6_connection_state`
        if [ "xup" = "x$CURRENT_WAN_IPV6_STATUS" ] ; then
              isIPv6=`ifconfig $HUB4_IPV6_INTERFACE | grep Global |  awk '/inet6/{print $3}' | cut -d '/' -f1 | head -n1`
@@ -682,7 +684,7 @@ getFirmwareUpgDetail()
             retry_flag=0
 			
 	    OUTPUT="/tmp/XconfOutput.txt" 
-	    if [ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "WNXL11BWL" ] || [ "$BOX_TYPE" = "SR213" ]; then #case insensitive option is not working for sed version available in hub4
+	    if [ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "WNXL11BWL" ] || [ "$BOX_TYPE" = "SR213" ] || [ "x$BOX_TYPE" = "xSCER11BEL" ]; then #case insensitive option is not working for sed version available in hub4
 	        cat $FWDL_JSON | tr -d '\n' | sed 's/[{}]//g' | awk  '{n=split($0,a,","); for (i=1; i<=n; i++) print a[i]}' | sed 's/\"\:\"/\|/g' | sed -r 's/\"\:(true)($)/\|true/g' | sed -r 's/\"\:(false)($)/\|false/g' | sed -r 's/\"\:(null)($)/\|\1/g' | sed -r 's/\"\:(-?[0-9]+)($)/\|\1/g' | sed 's/[\,]/ /g' | sed 's/\"//g' > $OUTPUT
 	    else
                 cat $FWDL_JSON | tr -d '\n' | sed 's/[{}]//g' | awk  '{n=split($0,a,","); for (i=1; i<=n; i++) print a[i]}' | sed 's/\"\:\"/\|/g' | sed -r 's/\"\:(true)($)/\|true/gI' | sed -r 's/\"\:(false)($)/\|false/gI' | sed -r 's/\"\:(null)($)/\|\1/gI' | sed -r 's/\"\:(-?[0-9]+)($)/\|\1/g' | sed 's/[\,]/ /g' | sed 's/\"//g' > $OUTPUT
@@ -690,7 +692,7 @@ getFirmwareUpgDetail()
 
 	    firmwareDownloadProtocol=`grep firmwareDownloadProtocol $OUTPUT  | cut -d \| -f2`
 
-            if ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR213" ]) && [ "$firmwareDownloadProtocol" != "" ];then
+            if ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR213" ] || [ "x$BOX_TYPE" = "xSCER11BEL" ]) && [ "$firmwareDownloadProtocol" != "" ];then
                 dmcli eRT setv Device.DeviceInfo.X_RDKCENTRAL-COM_FirmwareDownloadProtocol string "$firmwareDownloadProtocol"
             fi
 
@@ -1314,7 +1316,7 @@ echo_t "XCONF SCRIPT : Values written to /tmp/Xconf are URL=$url" >> $XCONF_LOG_
 
 # Check if the WAN interface has an ip address, if not , wait for it to receive one
 estbIp=`ifconfig $interface | grep "inet addr" | tr -s " " | cut -d ":" -f2 | cut -d " " -f1`
-if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ]; then
+if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "$LANIPV6Support" == "true" ]; then
    CURRENT_WAN_IPV6_STATUS=`sysevent get ipv6_connection_state`
    if [ "xup" = "x$CURRENT_WAN_IPV6_STATUS" ] ; then
          estbIp6=`ifconfig $HUB4_IPV6_INTERFACE | grep Global |  awk '/inet6/{print $3}' | cut -d '/' -f1 | head -n1`
@@ -1332,7 +1334,7 @@ do
     sleep 5
     interface=$(getWanInterfaceName)
     estbIp=`ifconfig $interface | grep "inet addr" | tr -s " " | cut -d ":" -f2 | cut -d " " -f1`
-    if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ]; then
+    if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "$LANIPV6Support" = "true" ]; then
        CURRENT_WAN_IPV6_STATUS=`sysevent get ipv6_connection_state`
        if [ "xup" = "x$CURRENT_WAN_IPV6_STATUS" ] ; then
              estbIp6=`ifconfig $HUB4_IPV6_INTERFACE | grep Global |  awk '/inet6/{print $3}' | cut -d '/' -f1 | head -n1`
@@ -1513,7 +1515,7 @@ do
                   CERT=$(echo "$CERT" | sed 's/--config \/dev\/stdin//g')
               fi
               #Use the MTLS certificates for all platforms"
-              if [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SR213" ]; then
+              if [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SR213" ] || [ "$BOX_TYPE" = "SCER11BEL" ]; then
                   XconfHttpDl set_http_url "$firmwareLocation" "$firmwareFilename" "$CERT"
               else
                   XconfHttpDl set_http_url " $CERT $firmwareLocation/$firmwareFilename " "$firmwareFilename" complete_url
