@@ -605,8 +605,6 @@ int main(int argc,char *argv[])
                           ret_code = Set_HTTP_Download_Url(pHttpUrl, pfilename);
                        } else if((strstr(argv[4], "--cert")) && ((argv[2]) != NULL)) {
                             rc = sprintf_s(pHttpUrl, sizeof(pHttpUrl), "%s '%s/%s'", argv[4], argv[2], pfilename);
-                            printf("XCONF BIN : %s %s %s \n",argv[4], argv[2], pfilename);
-                            printf("XCONF BIN : %s %d \n",pHttpUrl, sizeof(pHttpUrl));
                             ERR_CHK(rc);
                             ret_code = Set_HTTP_Download_Url(pHttpUrl, pfilename);
                        } else {
