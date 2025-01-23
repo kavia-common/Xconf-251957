@@ -130,7 +130,7 @@ if [ "$dml_URL" != "" ];then
     if [ "$direct_CDN" = "true" ] && [ "x$CodeBigEnable" != "xtrue" ];then
         if [ "$PARTNER_ID" = "sky-uk" ]
         then
-            xconf_url="${dml_URL}/xconf/swu/sky"
+            xconf_url="${dml_URL}/xconf/firmware/sky"
         else
             xconf_url="${dml_URL}/xconf/firmware/stb/"
         fi
@@ -147,7 +147,7 @@ else
     if [ "$direct_CDN" = "true" ] && [ "x$CodeBigEnable" != "xtrue" ];then
         if [ "$PARTNER_ID" = "sky-uk" ]
         then
-            xconf_url="https://xconf.xdp.eu-1.xcal.tv/xconf/swu/sky"
+            xconf_url="https://xconf.xdp.eu-1.xcal.tv/xconf/firmware/sky"
         else
             xconf_url="https://xconf.xcal.tv/xconf/firmware/stb/"
         fi
