@@ -64,9 +64,7 @@ fi
 PARTNER_ID="$(getPartnerId)"
 
 if [ -f /lib/rdk/mtlsUtils.sh ]; then
-    if [ "x$BOX_TYPE" = "xHUB4" ]; then
-        echo_t "XCONF: mTLS is not supported on HUB4"
-    elif [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSCER11BEL" ]; then
+    if [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSCER11BEL" ]; then
         echo_t "XCONF: calling getMtlsCreds"
         CERT="`getMtlsCreds ${BOX_TYPE}_firmwareDwnld.sh`"
     else
