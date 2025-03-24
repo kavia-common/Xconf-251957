@@ -660,7 +660,7 @@ getFirmwareUpgDetail()
                 echo_t "XCONF SCRIPT : Device configured with download delay of $delayDownload minutes" >> $XCONF_LOG_FILE
             fi
 
-            if [ -z "$delayDownload" ] || [ "$rebootImmediately" = "true" ] || [ "$factoryResetImmediately" = "true" ] || [ $delayDownload -lt 0 ];then
+            if [ -z "$delayDownload" ] || [ "$rebootImmediately" = "true" ] || [ "$rebootNow" = "true" ] || [ "$factoryResetImmediately" = "true" ] || [ $delayDownload -lt 0 ];then
                 delayDownload=0
                 echo_t "XCONF SCRIPT : Resetting the download delay to 0 minutes" >> $XCONF_LOG_FILE
             fi
@@ -1153,6 +1153,16 @@ iptables -t mangle -A OUTPUT -o erouter0 -j DSCP --set-dscp-class AF32
 removeLegacyResources
 getBuildType
 
+#check rebootNow
+rebootNow=""
+if [[ "$2" -eq 1 ]]; then
+    echo_t "XCONF SCRIPT : rebootNow is true" >> $XCONF_LOG_FILE
+    rebootNow="true"
+else
+    echo_t "XCONF SCRIPT : rebootNow is false" >> $XCONF_LOG_FILE
+    rebootNow="false"
+fi
+
 # Check if the firmware download process is initiated by scheduler or during boot up.
 triggeredFrom=""
 if [[ $1 -eq 1 ]]
@@ -1171,6 +1181,10 @@ elif [[ $1 -eq 6 ]]
 then
    echo_t "XCONF SCRIPT : Trigger from State Red Recovery" >> $XCONF_LOG_FILE
    triggeredFrom="stateRedRecovery"
+elif [[ $1 -eq 7 ]]
+then
+   echo_t "XCONF SCRIPT : Trigger from XconfCheckNowReboot" >> $XCONF_LOG_FILE
+   triggeredFrom="XconfCheckNowReboot"
 else
    echo_t "XCONF SCRIPT : Trigger is Unknown. Set it to boot" >> $XCONF_LOG_FILE
    triggeredFrom="boot"
@@ -1303,7 +1317,7 @@ if [ "$factoryResetImmediately" == "true" ];then
     exit
 fi
 
-if [ "$rebootImmediately" == "true" ];then
+if [ "$rebootImmediately" == "true" ] || [ "$rebootNow" == "true" ];then
     echo_t "XCONF SCRIPT : Reboot Immediately : TRUE!!"
 else
     echo_t "XCONF SCRIPT : Reboot Immediately : FALSE."
@@ -1402,7 +1416,7 @@ do
            # Wait to download in the maintenance window if the RebootImmediately is FALSE
            # else download the image immediately
 
-           if [ "$rebootImmediately" == "false" ];then
+           if [ "$rebootImmediately" == "false" ] && [ "$rebootNow" == "false" ];then
               echo_t "XCONF SCRIPT : Reboot Immediately : FALSE. Downloading image now" >> $XCONF_LOG_FILE
                 if [ $is_already_flash_led_disable -eq 0 ];
                 then
@@ -1420,7 +1434,7 @@ do
                 #Trigger FirmwareDownloadStartedNotification before commencement of firmware download
                 current_time=`date +%s`
                 echo_t "current_time calculated as $current_time" >> $XCONF_LOG_FILE
-                if [ "$rebootImmediately" == "true" ];then
+                if [ "$rebootImmediately" == "true" ] || [ "$rebootNow" == "true" ];then
                      reboot_flag="forced"
                 else
                      reboot_flag="deferred"
@@ -1520,7 +1534,7 @@ done
 while [ $reboot_device_success -eq 0 ]; do
                     
     # Verify reboot criteria ONLY if rebootImmediately is FALSE
-    if [ "$rebootImmediately" == "false" ];then
+    if [ "$rebootImmediately" == "false" ] && [ "$rebootNow" == "false" ];then
 
         # Check if still within reboot window
         checkMaintenanceWindow
