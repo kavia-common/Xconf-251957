@@ -152,7 +152,7 @@ fi
            if [ "$cronPattern" != "" ]
            then
 	      echo_t "XCONF SCRIPT: Firmware scheduler cron schedule time is $cronPattern"
-	      if [ -z "$DOWNLOAD_SCRIPT_PRESENT" ] && [ -z "$RDKFWUPGRADER_PRESENT" ] ; then
+	      if [ -z "$RDKFWUPGRADER_PRESENT" ]; then
                   crontab -l -c $CRONTAB_DIR > $CRON_FILE_BK
                   sed -i "/$SCRIPT_NAME/d" $CRON_FILE_BK
                   echo "$cronPattern  $DOWNLOAD_SCRIPT 2" >> $CRON_FILE_BK
