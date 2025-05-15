@@ -190,7 +190,6 @@ image_upg_avl=0
 isPeriodicFWCheckEnabled=`syscfg get PeriodicFWCheck_Enable`
 isWanLinkHealEnabled=`syscfg get wanlinkheal`
 reb_window=0
-useStaticXpkiMtlsFWDownload="false"
 
 DAC15_DOMAIN="dac15cdlserver.ae.ccp.xcal.tv"
 

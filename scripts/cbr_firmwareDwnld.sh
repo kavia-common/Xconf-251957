@@ -162,7 +162,6 @@ LAST_HTTP_RESPONSE="/tmp/XconfSavedOutput"
 #GLOBAL DECLARATIONS
 image_upg_avl=0
 reb_window=0
-useStaticXpkiMtlsFWDownload="false"
 
 isPeriodicFWCheckEnabled=`syscfg get PeriodicFWCheck_Enable`
 isWanLinkHealEnabled=`syscfg get wanlinkheal`
