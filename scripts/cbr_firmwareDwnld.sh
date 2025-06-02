@@ -1323,6 +1323,9 @@ else
 
 fi    
 
+echo_t "XCONF SCRIPT : Check device memory health Before FW Download" >> $XCONF_LOG_FILE
+/usr/ccsp/tad/check_memory_health.sh
+
 download_image_success=0
 reboot_device_success=0
 retry_download=0
@@ -1519,6 +1522,9 @@ do
        fi
     fi
 done
+
+echo_t "XCONF SCRIPT : Check device memory health After FW Download" >> $XCONF_LOG_FILE
+/usr/ccsp/tad/check_memory_health.sh
 
     ##################
     # REBOOT MANAGER #
